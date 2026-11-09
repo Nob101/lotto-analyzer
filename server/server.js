@@ -70,7 +70,7 @@ setInterval(() => {
 
 // Server starten
 app.listen(PORT, () => {
-    console.log(` Server läuft auf: http://localhost:${PORT}....Browser wird geöffnet`);
+    console.log(` Server läuft auf: http://localhost:${PORT} ....Browser wird geöffnet`);
 });
 
 
