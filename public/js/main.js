@@ -1,22 +1,31 @@
 
-// NEu: Clean code --- new structure
+/**
+ * Main Entry Point - Lotto Analyzer Frontend
+ * Manages DOM initialization, form submissions, API communication (Node.js / Java backends),
+ * statistical frequency rendering, tab navigation, and server heartbeat monitoring.
+ */
 
 import { randomGuesser } from "./utils/randomCreater.js";
 import { ladeWetter } from "./api/weather_api.js";
 import * as Joker from "./modules/joker.js";
 import * as Analyze from "./modules/analyze.js";
 
-// --- SELEKTOREN ---
+// ============================================================================
+// DOM SELECTORS & APPLICATION STATE
+// ============================================================================
+
+// EuroMillions DOM elements
 const digitForm = document.querySelector('#main');
 const outputDiv = document.getElementById('output');
 const hauptZahlen = document.getElementById('zahlen');
 const zusatzZahlen = document.getElementById('zz');
 
-// Neu: Selektoren für Euromil. | Joker | Lotto 6 aus 45
+// Lotto 6 aus 45 DOM elements
 const lottoForm = document.querySelector('#lotto-main');
 const lottoHauptZahlenContainer = document.getElementById('lotto-zahlen');
 const lottoComboOutput = document.getElementById('lotto-comboOutput');
 
+// Navigation tabs & content sections
 const navEuromillionen = document.getElementById('nav-euromillionen');
 const navJoker = document.getElementById('nav-joker');
 const navLotto = document.getElementById('nav-lotto');
@@ -28,17 +37,20 @@ const sectionLotto = document.getElementById('section-lotto');
 let zahlen = [];
 let zz = [];
 
-// --- INITIALISIERUNG DER DYNAMISCHEN FELDER ---
 
-// Felder für Euromillionen (5 Hauptzahlen)
+// ============================================================================
+//  DYNAMIC FORM FIELD GENERATION
+// ============================================================================
+
+// Generate input fields for EuroMillions (5 main numbers: 1–50, 2 lucky stars: 1–12)
 createInputFields(hauptZahlen, 5, 'haupt');
 createInputFields(zusatzZahlen, 2, 'zusatz');
 
-// Felder für Lotto 6 aus 45 (6 Hauptzahlen)
+// Generate input fields for Lotto 6 aus 45 (6 main numbers + 1 bonus number: 1–45)
 if (lottoHauptZahlenContainer) {
     createInputFields(lottoHauptZahlenContainer, 6, 'lotto-haupt');
 
-    // Zusatzzahl manuell anhängen 
+    // Append bonus number ("Zusatzzahl") input manually
     const zzLabel = document.createElement('label');
     const zzInput = document.createElement('input');
         zzInput.type = 'number';
@@ -53,7 +65,12 @@ if (lottoHauptZahlenContainer) {
     lottoHauptZahlenContainer.appendChild(zzInput);
 }
 
-// Same: Hilfsvalidierung
+/**
+ * Dynamically creates labeled numeric input elements with game-specific min/max bounds.
+ * @param {HTMLElement} container - Target DOM container for the inputs
+ * @param {number} count - Number of input fields to generate
+ * @param {string} prefix - ID prefix ('haupt', 'zusatz', or 'lotto-haupt')
+ */
 
 function createInputFields(container, count, prefix) {
     if (!container) return;
@@ -75,6 +92,16 @@ function createInputFields(container, count, prefix) {
     }
 }
 
+// ============================================================================
+// STATISTICAL HELPER FUNCTIONS
+// ============================================================================
+
+/**
+ * Calculates the top N most frequent numbers in a given array and returns them sorted numerically.
+ * @param {number[]} arr - Flat array of drawn numbers
+ * @param {number} [topN=7] - Number of top results to return
+ * @returns {Array<[string, number]>} Array of [number, frequencyCount] pairs
+ */
 function findTopFrequentNumbers(arr, topN = 7) {
     const frequencyMap = {};
     arr.forEach(num => { frequencyMap[num] = (frequencyMap[num] || 0) + 1; });
@@ -172,6 +199,9 @@ async function loadLottoDataAndAnalyze() {
     }
 }
 
+/**
+ * Renders the top frequent main and bonus numbers for EuroMillions into the DOM.
+ */
 function analyzeNumbers() {
     if (!outputDiv) return;
     const anzahl = zz.length / 2; 
@@ -254,7 +284,7 @@ if (analyzeSixBtn) {
     });
 }
 
-// NEU: Lotto 6 aus 45 (Kommunikation mit dem Java-Backend) --Practice
+// NEU: Lotto 6 aus 45 (Kommunikation mit dem Java-Backend)
 if (lottoForm) {
     lottoForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -285,12 +315,6 @@ if (lottoForm) {
                 });
 
 
-    // --- DIAGNOSE-START ---
-    //     const rawText = await response.text();
-    //     console.log("Status-Code vom Server:", response.status);
-    //     console.log("Rohe Antwort vom Server (auch bei Fehler 500):", rawText);
-    // --- DIAGNOSE-ENDE ---
-
                 if (!response.ok) throw new Error('Fehler bei der Java-Berechnung');
                     lottoForm.reset();
                     await loadLottoDataAndAnalyze();
@@ -306,7 +330,11 @@ if (lottoForm) {
 }
 
 
-//  Reiter Toggle Logik
+// ============================================================================
+// UI NAVIGATION & SERVER LIFECYCLE
+// ============================================================================
+
+// Tab switching between EuroMillions, Joker, and Lotto 6 aus 45 sections
 const navItems = [
     { nav: navEuromillionen, sec: sectionEuromillionen },
     { nav: navJoker, sec: sectionJoker },
@@ -329,7 +357,10 @@ navItems.forEach(item => {
 
 
 
-// Shutdown-Logik: Sende alle 4 Sekunden ein signal an Express
+/**
+ * Sends a keep-alive heartbeat ping to the Express server every 4 seconds.
+ * Allows the local server to auto-shutdown cleanly once the browser tab is closed.
+ */
 function startHeartbeat() {
     setInterval(() => {
         fetch('/api/keep-alive', {

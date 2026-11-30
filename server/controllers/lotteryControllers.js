@@ -74,7 +74,7 @@ export const saveJokerNumber = (req, res) => {
 
 
 
-// NEU: für Java Erweiterung  (Practice for me ^-^)
+// NEU: für Java Erweiterung
 
 export const getLottoHistory = (req, res) => {
     try {
