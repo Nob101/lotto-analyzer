@@ -18,10 +18,18 @@ public class Main {
             LottoDraw draw = new LottoDraw(haupt, zz);
             LottoAnalyzer.AnalysisResult result = LottoAnalyzer.analyze(draw);
 
+            // Nachbarpaare als JSON-Array aufbauen: ["11 | 12", "34 | 35"]
+            StringBuilder pairsJson = new StringBuilder("[");
+            for (int i = 0; i < result.neighborPairs.size(); i++) {
+                if (i > 0) pairsJson.append(", ");
+                pairsJson.append("\"").append(result.neighborPairs.get(i)).append("\"");
+            }
+            pairsJson.append("]");
+
             // Output als valider JSON-String für Node.js
             String jsonOutput = String.format(java.util.Locale.US,
-                    "{\"even\": %d, \"odd\": %d, \"totalSum\": %d, \"average\": %.2f, \"rangeMin\": %d, \"rangeMax\": %d}",
-                    result.even, result.odd, result.totalSum, result.average, result.rangeMin, result.rangeMax);
+                    "{\"even\": %d, \"odd\": %d, \"totalSum\": %d, \"average\": %.2f, \"rangeMin\": %d, \"rangeMax\": %d, \"neighbors\": %d, \"neighborPairs\": %s}",
+                    result.even, result.odd, result.totalSum, result.average, result.rangeMin, result.rangeMax, result.neighborPairs.size(), pairsJson.toString());
 
             System.out.println(jsonOutput);
 
@@ -34,3 +42,4 @@ public class Main {
         }
     }
 }
+

@@ -193,6 +193,63 @@ async function loadLottoDataAndAnalyze() {
                 const freqMap3 = Analyze.analyzeLotto3ComboFrequency(rows);
                 Analyze.displayLottoCombos(freqMap2, freqMap3, anzahlZiehungen);
 
+                const javaBox = document.getElementById('lotto-java-box');
+                const latestAnalysis = rows[rows.length - 1]?.analysis;
+
+                if (javaBox && latestAnalysis) {
+            const pairsText = latestAnalysis.neighborPairs && latestAnalysis.neighborPairs.length > 0
+                ? latestAnalysis.neighborPairs.map(p => `<span class="green">${p}</span>`).join(' , ')
+                : `<span class="red">keine</span>`;
+
+            const neighborFreq = {};
+            const evenOddFreq = {};
+
+            rows.forEach(row => {
+                const nums = [row.h1, row.h2, row.h3, row.h4, row.h5, row.h6].sort((a, b) => a - b);
+                const even = nums.filter(n => n % 2 === 0).length;
+                const odd = 6 - even;
+                const patternKey = `${even} gerade / ${odd} ungerade`;
+                evenOddFreq[patternKey] = (evenOddFreq[patternKey] || 0) + 1;
+
+                for (let i = 1; i < nums.length; i++) {
+                    if (nums[i] - nums[i - 1] === 1) {
+                        const pairKey = `${nums[i - 1]} | ${nums[i]}`;
+                        neighborFreq[pairKey] = (neighborFreq[pairKey] || 0) + 1;
+                    }
+                }
+            });
+
+            const topNeighbors = Object.entries(neighborFreq)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            const topPatterns = Object.entries(evenOddFreq)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3);
+
+            javaBox.innerHTML = `
+                <h3 class="ichigo">Analyse (letzte Ziehung)</h3>
+                <ul>
+                    <li>Verteilung: <span class="green">${latestAnalysis.even} gerade</span> / <span class="blue">${latestAnalysis.odd} ungerade</span> (von 6 Zahlen)</li>
+                    <li>Summe: <span class="blue">${latestAnalysis.totalSum}</span> (Ø <span class="green">${latestAnalysis.average}</span>)</li>
+                    <li>Spannweite: <span class="green">${latestAnalysis.rangeMin} – ${latestAnalysis.rangeMax}</span></li>
+                    <li>Direkte Nachbarpaare: ${pairsText}</li>
+                </ul>
+
+                <h3 class="ichigo">Häufigste Nachbarpaare (alle ${anzahlZiehungen} Ziehungen)</h3>
+                <ul>
+                    ${topNeighbors.length > 0
+                        ? topNeighbors.map(([pair, count]) => `<li>Nachbarn <span class="green">${pair}</span> kamen <span class="blue">${count}</span> mal vor</li>`).join('')
+                        : `<li>Noch keine Nachbarpaare in der Historie.</li>`
+                    }
+                </ul>
+
+                <h3 class="ichigo">Häufigste Gerade/Ungerade-Muster</h3>
+                <ul>
+                    ${topPatterns.map(([pattern, count]) => `<li>Muster <span class="green">${pattern}</span> kam <span class="blue">${count}</span> mal vor</li>`).join('')}
+                </ul>
+            `;
+        }
 
     } catch (error) {
         console.error('Fehler beim Laden der Lotto-Historie:', error);
